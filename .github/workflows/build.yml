@@ -1,0 +1,8 @@
+name: Build Mac app
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -project TopThree.xcodeproj -scheme TopThree -configuration Release -destination 'platform=macOS' build
