@@ -1,18 +1,18 @@
 import SwiftUI
-import Observation
 
-@MainActor @Observable
-final class Store {
-    private(set) var library = Library()
-    private(set) var today = Date.now.startOfDay
-    var errorMessage: String?
+@MainActor
+final class Store: ObservableObject {
+    @Published private(set) var library = Library()
+    @Published private(set) var today = Date.now.startOfDay
+    @Published var errorMessage: String?
 
-    @ObservationIgnored private let url: URL
-    @ObservationIgnored private var dayObserver: NSObjectProtocol?
+    private let url: URL
+    private var dayObserver: NSObjectProtocol?
 
     init() {
-        let folder = URL.applicationSupportDirectory.appending(path: "TopThree", directoryHint: .isDirectory)
-        url = folder.appending(path: "library.json")
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let folder = support.appendingPathComponent("TopThree", isDirectory: true)
+        url = folder.appendingPathComponent("library.json")
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             if FileManager.default.fileExists(atPath: url.path) {
@@ -20,12 +20,12 @@ final class Store {
             }
         } catch {
             // Keep the unreadable file so nothing is lost when we next save.
-            let backup = folder.appending(path: "library-unreadable-\(Int(Date.now.timeIntervalSince1970)).json")
+            let backup = folder.appendingPathComponent("library-unreadable-\(Int(Date.now.timeIntervalSince1970)).json")
             try? FileManager.default.copyItem(at: url, to: backup)
             errorMessage = "Your saved plan could not be read. A copy was kept in \(folder.path)."
         }
         dayObserver = NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshDay() }
+            Task { @MainActor in self?.refreshDay() }
         }
         Notifications.shared.sync(library)
     }

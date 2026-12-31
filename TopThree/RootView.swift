@@ -1,5 +1,4 @@
 import SwiftUI
-import Observation
 
 enum AppSection: String, CaseIterable, Identifiable {
     case day, week, habits, focus
@@ -15,21 +14,19 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
 }
 
-@MainActor @Observable
-final class Router {
-    var section: AppSection = .day
+@MainActor
+final class Router: ObservableObject {
+    @Published var section: AppSection = .day
     /// nil means "today", so the view follows the date past midnight.
-    var day: Date?
+    @Published var day: Date?
 }
 
 struct RootView: View {
-    @Environment(Store.self) private var store
-    @Environment(Router.self) private var router
-    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var router: Router
 
     var body: some View {
-        @Bindable var store = store
-        NavigationSplitView {
+        NavigationView {
             List(AppSection.allCases, selection: Binding<AppSection?>(
                 get: { router.section },
                 set: { new in
@@ -39,17 +36,18 @@ struct RootView: View {
                 })) { section in
                 Label(section.title, systemImage: section.symbol).tag(section)
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-        } detail: {
-            switch router.section {
-            case .day: DayView()
-            case .week: WeekView()
-            case .habits: HabitsView()
-            case .focus: FocusView()
+            .listStyle(.sidebar)
+            .frame(minWidth: 180, idealWidth: 200)
+
+            Group {
+                switch router.section {
+                case .day: DayView()
+                case .week: WeekView()
+                case .habits: HabitsView()
+                case .focus: FocusView()
+                }
             }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.refreshDay() }
+            .frame(minWidth: 580, maxWidth: .infinity, maxHeight: .infinity)
         }
         .alert("Top Three", isPresented: Binding(
             get: { store.errorMessage != nil },

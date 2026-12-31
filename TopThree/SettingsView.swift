@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @Environment(Store.self) private var store
+    @EnvironmentObject private var store: Store
     @State private var denied = false
 
     var body: some View {
@@ -30,7 +30,7 @@ struct SettingsView: View {
                     .foregroundStyle(.orange)
             }
         }
-        .formStyle(.grouped)
+        .padding(20)
         .frame(width: 420)
         .fixedSize(horizontal: false, vertical: true)
         .task { denied = await Notifications.shared.isDenied() }

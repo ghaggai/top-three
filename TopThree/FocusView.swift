@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FocusView: View {
-    @Environment(FocusTimer.self) private var focus
+    @EnvironmentObject private var focus: FocusTimer
 
     var body: some View {
         Page(title: "Focus", subtitle: focus.taskTitle ?? "Five minutes is enough to begin.") {

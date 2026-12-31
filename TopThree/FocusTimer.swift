@@ -1,15 +1,15 @@
 import Foundation
-import Observation
+import Combine
 
-@MainActor @Observable
-final class FocusTimer {
-    private(set) var minutes = 5
-    private(set) var remaining: TimeInterval = 300
-    private(set) var isRunning = false
-    private(set) var taskTitle: String?
+@MainActor
+final class FocusTimer: ObservableObject {
+    @Published private(set) var minutes = 5
+    @Published private(set) var remaining: TimeInterval = 300
+    @Published private(set) var isRunning = false
+    @Published private(set) var taskTitle: String?
 
-    @ObservationIgnored private var end = Date.now
-    @ObservationIgnored private var ticker: Task<Void, Never>?
+    private var end = Date.now
+    private var ticker: Task<Void, Never>?
     var progress: Double { 1 - remaining / Double(minutes * 60) }
 
     var clock: String {
@@ -37,7 +37,7 @@ final class FocusTimer {
         Notifications.shared.scheduleFocusEnd(after: remaining)
         ticker = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(200))
+                try? await Task.sleep(nanoseconds: 200_000_000)
                 guard let self, !Task.isCancelled else { return }
                 self.tick()
             }

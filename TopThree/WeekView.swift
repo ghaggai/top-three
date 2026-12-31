@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct WeekView: View {
-    @Environment(Store.self) private var store
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var router: Router
     @State private var offset = 0
 
     private var days: [Date] {

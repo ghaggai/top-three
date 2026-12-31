@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HabitsView: View {
-    @Environment(Store.self) private var store
+    @EnvironmentObject private var store: Store
     @State private var title = ""
     @State private var remind = false
     @State private var time = Date.now
@@ -27,8 +27,14 @@ struct HabitsView: View {
             .card()
 
             if store.library.habits.isEmpty {
-                ContentUnavailableView("No habits yet", systemImage: "flame",
-                                       description: Text("Add one above to start a streak."))
+                VStack(spacing: 8) {
+                    Image(systemName: "flame").font(.system(size: 40))
+                    Text("No habits yet").font(.title3.bold())
+                    Text("Add one above to start a streak.")
+                }
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(32)
             }
 
             VStack(spacing: 8) {

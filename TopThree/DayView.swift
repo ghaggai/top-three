@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct DayView: View {
-    @Environment(Store.self) private var store
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var router: Router
 
     var body: some View {
         let day = router.day ?? store.today
@@ -64,7 +64,7 @@ struct DayView: View {
 }
 
 struct AddTaskBar: View {
-    @Environment(Store.self) private var store
+    @EnvironmentObject private var store: Store
     let day: Date
     @State private var title = ""
     @State private var area = Area.work
@@ -112,9 +112,9 @@ struct AddTaskBar: View {
 }
 
 struct TaskRow: View {
-    @Environment(Store.self) private var store
-    @Environment(FocusTimer.self) private var focus
-    @Environment(Router.self) private var router
+    @EnvironmentObject private var store: Store
+    @EnvironmentObject private var focus: FocusTimer
+    @EnvironmentObject private var router: Router
     let task: TaskItem
 
     var body: some View {
